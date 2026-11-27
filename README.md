@@ -17,7 +17,7 @@ A virtual assistant's "understanding layer", trained on the CLINC150 dataset. Gi
 1. **Exploratory data analysis:** checks for missing values (real, empty and placeholder), handles them, removes duplicates and leakage between splits, validates the split (or creates a stratified one) and plots distributions and vocabulary.
 2. **Classic machine learning:** naive Bayes, logistic regression, linear support vector machine, k-nearest neighbours and random forest, on word and character features.
 3. **Neural networks trained from scratch** in PyTorch: feedforward, word-embedding, bidirectional long short-term memory, convolutional and transformer networks.
-4. **Pretrained transformers:** a sentence-embedding model with logistic regression, and fine-tuned DistilBERT.
+4. **Pretrained transformers:** a sentence-embedding model with logistic regression, and fine-tuned RoBERTa (switchable to BERT or DistilBERT).
 5. **Model comparison** of accuracy, out-of-scope recall, speed and size. The best model is chosen on the validation set, never the test set.
 6. **Threshold analysis:** the trade-off between rejecting off-topic messages and wrongly rejecting valid requests.
 7. **Error analysis:** actual compared with predicted, the most confident mistakes, the most common confusions and a domain confusion matrix.
@@ -67,7 +67,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m jupyter notebook intent_recognition_clinc150.ipynb
 ```
-The dataset downloads automatically from the official repository into `data/`. On a laptop processor everything runs except DistilBERT fine-tuning, which is skipped unless you set `FORCE_FINE_TUNE_ON_CPU = True`.
+The dataset downloads automatically from the official repository into `data/`. On a laptop processor everything runs except transformer fine-tuning, which is skipped unless you set `FORCE_FINE_TUNE_ON_CPU = True`.
 
 ## Dataset
 Larson et al. (2019), *An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction*, Empirical Methods in Natural Language Processing conference ([github.com/clinc/oos-eval](https://github.com/clinc/oos-eval)), released under the Creative Commons Attribution 3.0 licence. 23,700 sentences: 150 intents with 100 training, 20 validation and 30 test sentences each, plus 1,200 out-of-scope sentences.
