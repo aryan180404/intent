@@ -1,0 +1,12 @@
+numpy
+pandas
+scikit-learn>=1.3
+matplotlib
+seaborn
+torch
+transformers
+sentence-transformers
+gradio>=4
+ipywidgets
+joblib
+jupyter
