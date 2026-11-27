@@ -15,7 +15,7 @@ short_description: 150 intents plus out-of-scope detection (CLINC150)
 
 Chat with an assistant that understands **150 intents** across 10 domains (banking, credit cards, travel, work, home, kitchen and dining, auto and commute, utility, small talk, meta) and politely declines anything out of scope.
 
-- **Model:** word and character features with logistic regression, the best of 18 models compared in the full project. It trains automatically when the Space starts (about a minute).
+- **Model:** word and character features with logistic regression, the best of 12 models compared in the full project. It trains automatically when the Space starts (about a minute).
 - **Out-of-scope detection:** a confidence threshold tuned on the validation set. You can move it live with the slider.
 - **Action layer:** a demo bank account and working tools (time, date, timers, calculator, unit conversion, lists and reminders), so the assistant actually answers.
 
