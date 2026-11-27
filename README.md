@@ -2,6 +2,8 @@
 
 **Aryan Agarwal, College of Engineering Pune**
 
+**Live demo: [aryan180404.github.io/intent](https://aryan180404.github.io/intent/)** (runs entirely in your browser)
+
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aryan180404/intent/blob/main/intent_recognition_clinc150.ipynb)
 
 A virtual assistant's "understanding layer", trained on the CLINC150 dataset. Given a message, it predicts one of **150 intents** across 10 domains (banking, credit cards, travel, work, home, kitchen and dining, auto and commute, utility, small talk, meta), **or recognises that the message is out of scope** and politely declines instead of guessing. A chat front end lets you talk to any trained model, and an action layer makes the assistant actually answer.
@@ -42,6 +44,13 @@ These results come from a run on a processor only. The pretrained transformers n
 - With only 100 examples per intent, **logistic regression beats every network trained from scratch**, and it is fast and small.
 - **Most errors are valid requests wrongly rejected as out of scope**, not intents confused with each other. The confidence threshold controls this trade-off, and choosing it is a product decision.
 - Pretrained transformers bring outside knowledge of language and usually improve both in-scope accuracy and out-of-scope detection.
+
+## Live demo
+The chat page in `docs/` is hosted free on GitHub Pages. The trained logistic regression model is exported to a small file (`docs/model.json`, weights stored as 8-bit integers) and runs in JavaScript, so there is no server and nothing typed leaves the browser. The JavaScript version reproduces the Python model's predictions exactly on every test sentence checked (86.8% overall accuracy, 90.7% of off-topic messages caught). The `app/` folder has the same assistant as a Python Gradio app for running locally.
+
+```bash
+cd app && pip install -r requirements.txt && python app.py
+```
 
 ## How to run
 **Google Colab (recommended):** click the badge above, then **Runtime → Change runtime type → T4 GPU**, add a first cell with `!pip install -q gradio`, and choose **Runtime → Run all**. This takes about 15 to 25 minutes.

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intent Recognition Assistant · Aryan Agarwal</title>
+<meta name="description" content="Chat with an assistant that understands 150 intents and declines out-of-scope requests. Runs entirely in your browser.">
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel-2: #1e222b; --line: #2a2f3a; --text: #e8eaef; --muted: #9aa1ad;
+    --accent: #5b8cff; --accent-soft: rgba(91,140,255,.14); --good: #3ecf8e; --warn: #f5a524; --user: #2b3a5c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 28px; display: flex; flex-direction: column; min-height: 100%; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .links { display: flex; gap: 14px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 18px; flex: 1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .chat { display: flex; flex-direction: column; min-height: 560px; }
+  .log { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 62vh; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; white-space: normal; word-wrap: break-word; }
+  .msg.bot { background: var(--panel-2); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--user); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg .tag { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .msg.declined { border-color: rgba(245,165,36,.45); }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 5px 11px;
+    font: inherit; font-size: 13px; cursor: pointer; }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  form { display: flex; gap: 10px; padding: 14px 18px 18px; border-top: 1px solid var(--line); }
+  input[type=text] { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 10px;
+    padding: 11px 14px; font: inherit; outline: none; }
+  input[type=text]:focus { border-color: var(--accent); }
+  button.send { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 0 20px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.send:disabled { opacity: .5; cursor: default; }
+  .side { display: flex; flex-direction: column; gap: 18px; }
+  .side .card { padding: 16px 18px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .verdict { font-size: 18px; font-weight: 600; margin-bottom: 2px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+  .pill.in { background: rgba(62,207,142,.14); color: var(--good); } .pill.out { background: rgba(245,165,36,.14); color: var(--warn); }
+  .bars { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+  .bar { display: grid; grid-template-columns: 1fr 52px; gap: 8px; align-items: center; font-size: 13px; }
+  .bar .track { grid-column: 1 / -1; height: 6px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .25s; }
+  .bar .val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .threshold-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .stat .num { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .lbl { color: var(--muted); font-size: 12px; line-height: 1.3; }
+  .empty { color: var(--muted); font-size: 14px; }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 18px; text-align: center; }
+  .loading { color: var(--muted); padding: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .log { max-height: 55vh; } .chat { min-height: 480px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Intent Recognition Assistant</h1>
+      <p class="sub">Understands 150 intents across 10 domains and declines anything out of scope. Runs entirely in your browser.</p>
+    </div>
+    <div class="links">
+      <a href="https://github.com/aryan180404/intent">Project and analysis on GitHub</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card chat" aria-label="Conversation">
+      <div class="log" id="log" aria-live="polite"><div class="loading" id="loading">Loading the model…</div></div>
+      <div class="examples" id="examples"></div>
+      <form id="form" autocomplete="off">
+        <input type="text" id="input" placeholder="Type a message, for example: transfer 500 rupees to my savings account" aria-label="Your message" disabled>
+        <button class="send" id="send" disabled>Send</button>
+      </form>
+    </section>
+
+    <aside class="side">
+      <section class="card" aria-label="How the model understood you">
+        <h2>How the model understood you</h2>
+        <div id="understanding"><p class="empty">Send a message to see the predicted intent, its domain and the five most likely intents.</p></div>
+      </section>
+      <section class="card">
+        <h2>Out-of-scope threshold</h2>
+        <div class="threshold-row"><span>Minimum confidence to accept</span><strong id="tval">–</strong></div>
+        <input type="range" id="threshold" min="0" max="0.99" step="0.01" aria-label="Out-of-scope threshold">
+        <p class="hint">Higher rejects more off-topic messages, but also wrongly rejects some valid requests. The default was tuned on the validation set.</p>
+      </section>
+      <section class="card">
+        <h2>Model on the test set</h2>
+        <div class="stats">
+          <div class="stat"><div class="num" id="s1">–</div><div class="lbl">overall accuracy</div></div>
+          <div class="stat"><div class="num" id="s2">–</div><div class="lbl">correct intent (in scope)</div></div>
+          <div class="stat"><div class="num" id="s3">–</div><div class="lbl">off-topic messages caught</div></div>
+        </div>
+        <p class="hint">Word and character features with logistic regression, the best of 18 models compared in the project. Bank data is a demo account.</p>
+      </section>
+    </aside>
+  </div>
+
+  <footer>Built by Aryan Agarwal, College of Engineering Pune · Dataset: CLINC150 (Larson and colleagues, 2019) · Nothing you type leaves your browser.</footer>
+</div>
+
+<script src="intent-model.js"></script>
+<script src="actions.js"></script>
+<script>
+(function () {
+  const EXAMPLES = ["what's my account balance", "transfer 5000 to my savings account", "show my recent transactions",
+    "set a timer for ten minutes", "what is 245 times 12", "add eggs to my shopping list", "how many calories in a banana",
+    "book me a flight to delhi", "who won the cricket world cup", "tell me a joke"];
+  const $ = id => document.getElementById(id);
+  const log = $("log"), input = $("input"), send = $("send"), slider = $("threshold");
+  let model = null;
+
+  const escape = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const markdown = s => escape(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/ {2}\n|\n/g, "<br>");
+  const readable = s => s === "oos" ? "out of scope" : s.replace(/_/g, " ");
+  const pct = x => (x * 100).toFixed(1) + "%";
+
+  function add(role, html, extraClass) {
+    const div = document.createElement("div");
+    div.className = "msg " + role + (extraClass ? " " + extraClass : "");
+    div.innerHTML = html;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function showUnderstanding(r, threshold) {
+    const inScope = r.intent !== "oos";
+    const bars = r.top5.map(t => `<div class="bar"><span>${escape(readable(t.intent))}</span><span class="val">${pct(t.probability)}</span>
+      <div class="track"><div class="fill" style="width:${(t.probability * 100).toFixed(1)}%"></div></div></div>`).join("");
+    $("understanding").innerHTML = `
+      <div class="verdict">${inScope ? escape(readable(r.intent)) : "Out of scope"}
+        <span class="pill ${inScope ? "in" : "out"}">${inScope ? "accepted" : "declined"}</span></div>
+      <div class="meta">Domain: ${escape(readable(r.domain))} · Confidence ${pct(r.confidence)} · Threshold ${threshold.toFixed(2)}</div>
+      <div class="bars">${bars}</div>`;
+  }
+
+  function handle(text) {
+    text = text.trim();
+    if (!text || !model) return;
+    add("user", escape(text));
+    const threshold = parseFloat(slider.value);
+    const r = model.understand(text, threshold);
+    const answer = Assistant.reply(r.intent, r.domain, text);
+    const tag = r.intent === "oos" ? "out of scope" : readable(r.intent) + " · " + pct(r.confidence);
+    add("bot", markdown(answer) + `<br><span class="tag">${escape(tag)}</span>`, r.intent === "oos" ? "declined" : "");
+    showUnderstanding(r, threshold);
+  }
+
+  $("form").addEventListener("submit", e => { e.preventDefault(); handle(input.value); input.value = ""; input.focus(); });
+  slider.addEventListener("input", () => { $("tval").textContent = parseFloat(slider.value).toFixed(2); });
+  EXAMPLES.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = t;
+    b.addEventListener("click", () => handle(t));
+    $("examples").appendChild(b);
+  });
+
+  fetch("model.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(json => {
+    model = new IntentModel(json);
+    slider.value = model.threshold; $("tval").textContent = model.threshold.toFixed(2);
+    const t = model.testResults;
+    $("s1").textContent = pct(t.overall_accuracy); $("s2").textContent = pct(t.in_scope_accuracy); $("s3").textContent = pct(t.out_of_scope_recall);
+    $("loading").remove();
+    add("bot", markdown("Hi! I can help with banking, credit cards, travel, work, home, kitchen and dining, cars and commuting, utilities, or just chat. Try one of the examples below, or ask me anything, including something off-topic to see me decline it."));
+    input.disabled = false; send.disabled = false; input.focus();
+  }).catch(err => { $("loading").textContent = "Could not load the model (" + err.message + "). Please refresh the page."; });
+})();
+</script>
+</body>
+</html>
