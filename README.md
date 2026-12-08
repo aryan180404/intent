@@ -46,7 +46,7 @@ These results come from a run on a processor only. The pretrained transformers n
 - Pretrained transformers bring outside knowledge of language and usually improve both in-scope accuracy and out-of-scope detection.
 
 ## Live demo
-The chat page in `docs/` is hosted free on GitHub Pages. The trained logistic regression model is exported to a small file (`docs/model.json`, weights stored as 8-bit integers) and runs in JavaScript, so there is no server and nothing typed leaves the browser. The JavaScript version reproduces the Python model's predictions exactly on every test sentence checked (86.8% overall accuracy, 90.7% of off-topic messages caught). The `app/` folder has the same assistant as a Python Gradio app for running locally.
+The chat page in `docs/` is hosted free on GitHub Pages. The trained logistic regression model is exported to a small file (`docs/model.json`, weights stored as 8-bit integers) and runs in JavaScript, so there is no server and nothing typed leaves the browser. The JavaScript version reproduces the Python model's predictions exactly on every test sentence checked (86.8% overall accuracy, 90.7% of off-topic messages caught). Note that these browser figures (86.8% overall, 85.9% in-scope, 90.7% out-of-scope recall) were scored on the original 5,500-sentence test set, before duplicates and leaked sentences were removed, whereas the results table above uses the de-duplicated 5,498-sentence test set (logistic regression: 87.4% overall, 88.3% out-of-scope recall). The two are therefore not directly comparable. The `app/` folder has the same assistant as a Python Gradio app for running locally.
 
 ```bash
 cd app && pip install -r requirements.txt && python app.py

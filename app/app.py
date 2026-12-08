@@ -5,7 +5,7 @@ Aryan Agarwal, College of Engineering Pune.
 On start-up the app downloads CLINC150 from the dataset authors' repository, trains the best model
 from the project (word and character features with logistic regression), tunes the out-of-scope
 threshold on the validation set and serves a chat interface. Full analysis and the comparison of
-12 models: https://github.com/aryan180404/intent
+10 models: https://github.com/aryan180404/intent
 """
 import json, re, time, urllib.request
 from pathlib import Path
