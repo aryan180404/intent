@@ -1,6 +1,8 @@
 # Intent Recognition Assistant with Out-of-Scope Detection
 
-**Aryan Agarwal, College of Engineering Pune**
+**Aryan Agarwal, College of Engineering Pune (COEP)**
+
+> **Prototype.** This is a student prototype by Aryan Agarwal (College of Engineering Pune, COEP), built to demonstrate capability. It is not a production system. Data: CLINC150 (see *Dataset*).
 
 **Live demo: [aryan180404.github.io/intent](https://aryan180404.github.io/intent/)** (runs entirely in your browser)
 
