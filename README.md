@@ -42,7 +42,7 @@ These results come from a run on a processor only. The pretrained transformers n
 
 **Key findings**
 - With only 100 examples per intent, **logistic regression beats every network trained from scratch**, and it is fast and small.
-- **Most errors are valid requests wrongly rejected as out of scope**, not intents confused with each other. The confidence threshold controls this trade-off, and choosing it is a product decision.
+- **Most errors are valid requests wrongly rejected as out of scope**, not intents confused with each other. For the shipped browser model, **71% of errors (519 of 729 on the 5,500-sentence test set)** are valid requests wrongly rejected; 117 pick the wrong intent and 93 accept an off-topic message. The confidence threshold controls this trade-off, and choosing it is a product decision.
 - Pretrained transformers bring outside knowledge of language and usually improve both in-scope accuracy and out-of-scope detection.
 
 ## Live demo
